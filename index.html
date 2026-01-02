@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8" />
+    <title>اختبار جافا سكريبت - الصف الأول الثانوي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --background-color: #f8f9fa;
+            --container-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --text-color: #333333;
+            --light-text: #666666;
+            --correct-color: #27ae60;
+            --wrong-color: #c0392b;
+            --warning-color: #f39c12;
+            --hint-color: #8e44ad;
+            --progress-color: #3498db;
+            --locked-color: #95a5a6;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* إضافة حماية لمنع النسخ */
+        .protect-selection::selection {
+            background: transparent;
+            color: inherit;
+        }
+        
+        .protect-selection::-moz-selection {
+            background: transparent;
+            color: inherit;
+        }
+        
+        /* طبقة الحماية */
+        #protectionLayer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            background: transparent;
+        }
+        
+        /* رسالة الحماية */
+        .protection-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10000;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            border: 2px solid var(--secondary-color);
+            animation: fadeIn 0.3s ease;
+            max-width: 300px;
+            width: 90%;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* جعل النص غير قابل للاختيار في المناطق الحساسة */
+        .no-copy {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        /* السماح بالاختيار في الحقول فقط */
+        input, textarea, .allow-select {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+        }
+        
+        /* الحماية للكود */
+        .code-protection {
+            position: relative;
+        }
+        
+        .code-protection::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: var(--container-bg);
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+            margin-bottom: 70px;
+            border: none;
+            min-height: calc(100vh - 70px);
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 3px solid var(--secondary-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.4;
+        }
+
+        .header h2 {
+            margin: 8px 0 0;
+            font-size: 15px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .content-screen {
+            padding: 20px 15px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 50px;
+            touch-action: manipulation;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background-color: var(--locked-color);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .primary-btn {
+            background-color: var(--secondary-color);
+        }
+
+        .stats-box {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px 10px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--light-text);
+            margin-top: 5px;
+        }
+
+        .welcome-icon {
+            text-align: center;
+            font-size: 48px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .welcome-message {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .highlight {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f0f7ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .top-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .timer-container {
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .timer-container.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        .progress-container {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--progress-color);
+            transition: width 0.3s ease;
+        }
+
+        .hint-link {
+            background-color: var(--hint-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .hint-link:hover {
+            background-color: #7d3c98;
+        }
+
+        .question-text {
+            background-color: #f8f9fa;
+            padding: 18px;
+            border-radius: 8px;
+            border-right: 4px solid var(--secondary-color);
+            margin-bottom: 25px;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .question-code-block {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-size: 15px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .hint-text {
+            background-color: #f3e8ff;
+            border: 1px solid #d0b7e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .hint-title {
+            font-weight: 700;
+            color: var(--hint-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #hintContent {
+            line-height: 1.6;
+        }
+
+        .options {
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .option-item:hover:not(.locked) {
+            background-color: #e9ecef;
+            transform: translateX(-3px);
+        }
+
+        .option-item.selected {
+            background-color: #e3f2fd;
+            border-color: var(--secondary-color);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .option-item.correct-answer {
+            background-color: #d4edda;
+            border-color: var(--correct-color);
+            border-left: 4px solid var(--correct-color);
+        }
+
+        .option-item.wrong-answer {
+            background-color: #f8d7da;
+            border-color: var(--wrong-color);
+            border-left: 4px solid var(--wrong-color);
+        }
+
+        .option-item.locked {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .option-item.locked:hover {
+            background-color: #f5f5f5;
+            transform: none;
+        }
+
+        .option-item.locked label {
+            cursor: not-allowed;
+        }
+
+        .option-item.locked .option-letter {
+            background-color: var(--locked-color);
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .option-item input[type="radio"] {
+            margin-left: 10px;
+            transform: scale(1.2);
+        }
+
+        .option-item.locked input[type="radio"] {
+            cursor: not-allowed;
+        }
+
+        .option-letter {
+            background-color: var(--primary-color);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .code-option {
+            font-family: 'Courier New', monospace;
+            background-color: #f1f8ff;
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid #d1d8e0;
+            margin: 5px 0;
+            direction: ltr;
+            text-align: left;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #2c3e50;
+        }
+
+        .english-text {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: ltr;
+            text-align: left;
+            padding: 8px 0;
+            font-size: 15px;
+            color: #2c3e50;
+        }
+
+        .english-code {
+            font-family: 'Courier New', monospace;
+            direction: ltr;
+            text-align: left;
+            background-color: #f5f7fa;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid var(--secondary-color);
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        #quizNavigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #quizNavigation button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .result-grade {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .answer-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+
+        .answer-item.correct-answer {
+            border-left-color: var(--correct-color);
+        }
+
+        .answer-item.wrong-answer {
+            border-left-color: var(--wrong-color);
+        }
+
+        .answer-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .answer-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .answer-detail {
+            background-color: white;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .answer-label {
+            font-weight: 600;
+            color: var(--light-text);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            padding: 25px 30px;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            z-index: 1000;
+            text-align: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            min-width: 250px;
+            max-width: 90%;
+            width: auto;
+        }
+
+        .feedback-message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .feedback-message.correct {
+            background-color: var(--correct-color);
+        }
+
+        .feedback-message.incorrect {
+            background-color: var(--wrong-color);
+        }
+
+        .feedback-icon {
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        .feedback-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .feedback-subtext {
+            font-size: 16px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .next-after-feedback {
+            background-color: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .next-after-feedback:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 13px;
+            z-index: 101;
+        }
+
+        .whatsapp-link {
+            color: #25D366;
+            text-decoration: none;
+            margin-right: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .whatsapp-link:hover {
+            color: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        /* زر الانتقال للنهاية */
+        .nav-buttons-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            flex: 1;
+        }
+
+        /* رسوم متحركة للتنبيهات */
+        @keyframes slideIn {
+            from { transform: translateY(-100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-100px); opacity: 0; }
+        }
+
+        /* تحسينات للشاشات الصغيرة جداً */
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px 10px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .header h2 {
+                font-size: 14px;
+            }
+            
+            .content-screen {
+                padding: 15px 10px;
+            }
+            
+            .question-text {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .option-item {
+                padding: 12px;
+            }
+            
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+            
+            .stats-box {
+                padding: 15px 8px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+            
+            button {
+                padding: 12px 16px;
+                font-size: 15px;
+                min-height: 45px;
+            }
+            
+            .timer-container {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            #quizNavigation {
+                flex-direction: column;
+            }
+            
+            #quizNavigation button {
+                width: 100%;
+            }
+            
+            .nav-buttons-group {
+                width: 100%;
+            }
+            
+            .student-info {
+                font-size: 13px;
+                padding: 12px;
+                gap: 10px;
+            }
+            
+            .hint-link {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .feedback-message {
+                padding: 20px;
+                font-size: 22px;
+                min-width: 220px;
+            }
+            
+            .feedback-icon {
+                font-size: 35px;
+            }
+            
+            .feedback-text {
+                font-size: 20px;
+            }
+            
+            .feedback-subtext {
+                font-size: 14px;
+            }
+            
+            footer {
+                font-size: 12px;
+                padding: 10px 5px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 900px;
+                margin: 15px auto;
+                border-radius: 8px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                border: 1px solid var(--border-color);
+                min-height: auto;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .content-screen {
+                padding: 25px;
+            }
+            
+            .answer-details {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            #quizNavigation {
+                flex-wrap: nowrap;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1000px;
+            }
+        }
+
+        /* تحسينات للعرض على الهواتف الأفقية */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .container {
+                margin-bottom: 60px;
+            }
+            
+            .content-screen {
+                padding: 15px;
+            }
+            
+            .question-text {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .option-item {
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+            
+            #quizNavigation {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="protect-selection">
+    <!-- طبقة الحماية -->
+    <div id="protectionLayer"></div>
+    
+    <!-- رسالة الحماية -->
+    <div class="protection-message" id="protectionMessage">
+        <i class="fas fa-lock" style="font-size: 40px; margin-bottom: 15px; color: #3498db;"></i>
+        <div style="font-size: 18px; margin-bottom: 10px;">محتوى محمي</div>
+        <div style="font-size: 14px; opacity: 0.9;">النسخ غير مسموح به</div>
+        <div style="font-size: 12px; margin-top: 15px; opacity: 0.7;">© جميع الحقوق محفوظة</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-code"></i> اختبر نفسك - جافا سكريبت</h1>
+            <h2> Qureo - للصف الأول الثانوي - أسئلة على منصة</h2>
+        </div>
+
+        <!-- شاشة تسجيل الدخول -->
+        <div id="loginScreen" class="content-screen">
+            <h3><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</h3>
+            <p style="text-align: center; color: var(--light-text); margin-bottom: 25px;">أدخل بياناتك للبدء في الاختبار</p>
+            
+            <div class="input-group">
+                <label for="studentName"><i class="fas fa-user"></i> اسم الطالب:</label>
+                <input id="studentName" type="text" placeholder="أدخل اسمك الثلاثي" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="studentClass"><i class="fas fa-school"></i> الفصل:</label>
+                <input id="studentClass" type="text" placeholder="أدخل فصلك (مثل: ١/١)" autocomplete="off">
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button onclick="login()" class="primary-btn">
+                    <i class="fas fa-play-circle"></i> بدء الاختبار
+                </button>
+            </div>
+            
+            <div class="stats-box">
+                <div class="stat-item">
+                    <div class="stat-value" id="questionsCount">115</div>
+                    <div class="stat-label">عدد الأسئلة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">120</div>
+                    <div class="stat-label">دقيقة</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">محاولات</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة الترحيب -->
+        <div id="welcomeScreen" class="content-screen hidden">
+            <div class="welcome-icon">
+                <i class="fas fa-laptop-code"></i>
+            </div>
+            <p id="welcomeMsg" class="welcome-message"></p>
+            <div style="text-align: center; margin-top: 25px;">
+                <button onclick="startQuiz()" class="primary-btn">
+                    <i class="fas fa-hourglass-start"></i> بدء الاختبار الآن
+                </button>
+            </div>
+            
+            <div class="student-info" id="studentInfoDisplay"></div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <h3><i class="fas fa-lightbulb"></i> نصائح قبل البدء</h3>
+                <div style="background-color: #f0f7ff; padding: 15px; border-radius: 6px; margin-top: 12px;">
+                    <p style="margin: 8px 0; font-size: 14px;"><i class="fas fa-check-circle" style="color: var(--correct-color);"></i> اقرأ كل سؤال بعناية قبل الإجابة</p>
+                    <p style="margin: 8px 0; font-size: 14px;"><i class="fas fa-check-circle" style="color: var(--correct-color);"></i> استخدم خاصية <span class="highlight">التلميح</span> إذا واجهتك صعوبة</p>
+                    <p style="margin: 8px 0; font-size: 14px;"><i class="fas fa-check-circle" style="color: var(--correct-color);"></i> <strong>لا يمكنك تعديل إجابتك بعد الانتقال للسؤال التالي</strong></p>
+                    <p style="margin: 8px 0; font-size: 14px;"><i class="fas fa-check-circle" style="color: var(--correct-color);"></i> راقب الوقت المتبقي أعلى الشاشة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة الاختبار -->
+        <div id="quizScreen" class="content-screen hidden">
+            <div class="top-controls">
+                <div id="timer" class="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timeDisplay">120:00</span>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-info">
+                        <span id="currentQuestion">1</span> / <span id="totalQuestions">115</span>
+                        <span>التقدم: <span id="progressPercent">0%</span></span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="hint-container">
+                    <span id="hintLink" class="hint-link" onclick="toggleHint()">
+                        <i class="fas fa-lightbulb"></i> تلميح
+                    </span>
+                </div>
+            </div>
+            
+            <div id="questionText" class="question-text no-copy"></div>
+            
+            <div id="hintText" class="hint-text hidden">
+                <div class="hint-title">
+                    <i class="fas fa-info-circle"></i> تلميح مفيد:
+                </div>
+                <div id="hintContent" class="no-copy"></div>
+            </div>
+            
+            <div id="options" class="options"></div>
+            
+            <div id="quizNavigation">
+                <div class="nav-buttons-group">
+                    <button id="prevButton" onclick="previousQuestion()" class="primary-btn nav-btn hidden">
+                        <i class="fas fa-arrow-right"></i> السابق
+                    </button>
+                    <button id="lastButton" onclick="goToLastQuestion()" class="primary-btn nav-btn hidden">
+                        <i class="fas fa-fast-forward"></i> النهاية
+                    </button>
+                    <button id="nextButton" onclick="nextQuestion()" class="primary-btn nav-btn">
+                        التالي <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="student-info">
+                <span><i class="fas fa-user-graduate"></i> <span id="studentNameDisplay"></span></span>
+                <span><i class="fas fa-chalkboard-teacher"></i> الفصل: <span id="studentClassDisplay"></span></span>
+                <span><i class="fas fa-question-circle"></i> المجابة: <span id="answeredCount">0</span>/<span id="totalQuestions2">115</span></span>
+                <span><i class="fas fa-lock"></i> <span id="lockedStatus">قابل للتعديل</span></span>
+            </div>
+        </div>
+
+        <!-- شاشة النتيجة -->
+        <div id="resultScreen" class="content-screen hidden">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <div class="welcome-icon" style="font-size: 60px; color: var(--correct-color);">
+                    <i class="fas fa-trophy"></i>
+                </div>
+            </div>
+            
+            <div id="finalResult"></div>
+            
+            <div class="stats-box">
+                <div class="stat-item">
+                    <div class="stat-value" id="finalScore">0</div>
+                    <div class="stat-label">الدرجة النهائية</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="percentage">0%</div>
+                    <div class="stat-label">النسبة المئوية</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="attemptsCount">1</div>
+                    <div class="stat-label">عدد المحاولات</div>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: center; margin-top: 25px; flex-wrap: wrap; gap: 8px;">
+                <button id="retryButton" onclick="retry()">
+                    <i class="fas fa-redo-alt"></i> إعادة المحاولة
+                </button>
+                <button onclick="showAnswers()" class="primary-btn">
+                    <i class="fas fa-eye"></i> مراجعة الإجابات
+                </button>
+            </div>
+            
+            <h3 style="margin-top: 30px; font-size: 18px;">
+                <i class="fas fa-heart" style="color: #e74c3c;"></i> مع تمنياتي لكم بالنجاح والتوفيق
+            </h3>
+        </div>
+
+        <!-- شاشة عرض الإجابات -->
+        <div id="answersScreen" class="content-screen hidden">
+            <h2><i class="fas fa-clipboard-check"></i> مراجعة إجاباتك</h2>
+            <p style="text-align: center; color: var(--light-text); margin-bottom: 20px;">يمكنك مراجعة جميع إجاباتك مع التصحيح</p>
+            
+            <div id="answersList" class="no-copy"></div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <button onclick="backToResults()" class="primary-btn">
+                    <i class="fas fa-arrow-right"></i> العودة للنتائج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة التغذية الراجعة -->
+    <div id="feedbackOverlay" class="overlay"></div>
+    <div id="feedbackMessage" class="feedback-message">
+        <div id="feedbackIcon" class="feedback-icon"></div>
+        <div id="feedbackText" class="feedback-text"></div>
+        <div id="feedbackSubtext" class="feedback-subtext"></div>
+        <button id="nextButtonFeedback" class="next-after-feedback" onclick="proceedToNextQuestion()">
+            <i class="fas fa-arrow-left"></i> التالي
+        </button>
+    </div>
+
+    <footer>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <i class="fas fa-code" style="font-size: 16px;"></i>
+            <span> إعداد أ/ طلعت مرعي --- Designed by Mr. Talaat Marey </span>
+            <a href="https://wa.me/201016926209" target="_blank" class="whatsapp-link">
+                <i class="fab fa-whatsapp"></i>
+                <span>01016926209</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        /* ============ إعدادات الحماية المحسنة ============ */
+        
+        // دالة لإظهار رسالة الحماية
+        function showProtectionMessage() {
+            const message = document.getElementById('protectionMessage');
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 2000);
+        }
+        
+        // دالة لإعداد الحماية
+        function setupProtection() {
+            // 1. منع النقر الأيمن على كامل الصفحة
+            document.addEventListener('contextmenu', function(e) {
+                // السماح بالنقر الأيمن في حقول الإدخال والنصوص فقط
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
+                e.preventDefault();
+                showProtectionMessage();
+                return false;
+            });
+            
+            // 2. منع مفاتيح النسخ (Ctrl+C, Ctrl+V, etc)
+            document.addEventListener('keydown', function(e) {
+                // السماح في حقول الإدخال
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
+                // منع Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+U, Ctrl+S, Ctrl+P
+                if (e.ctrlKey) {
+                    switch(e.key.toLowerCase()) {
+                        case 'c':
+                        case 'x':
+                        case 'v':
+                        case 'u':
+                        case 's':
+                        case 'p':
+                            e.preventDefault();
+                            showProtectionMessage();
+                            break;
+                    }
+                }
+                
+                // منع F12 و Ctrl+Shift+I و Ctrl+Shift+J و Ctrl+Shift+C
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') ||
+                    (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'j') ||
+                    (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c')) {
+                    e.preventDefault();
+                    showProtectionMessage();
+                }
+            });
+            
+            // 3. منع سحب المحتوى
+            document.addEventListener('dragstart', function(e) {
+                if (!e.target.closest('input') && !e.target.closest('textarea') && !e.target.closest('button')) {
+                    e.preventDefault();
+                }
+            });
+            
+            // 4. إضافة حماية للكود البرمجي
+            protectCodeBlocks();
+            
+            console.log("✅ تم تفعيل حماية المحتوى بنجاح");
+        }
+        
+        // حماية كتل الكود البرمجي
+        function protectCodeBlocks() {
+            const codeBlocks = document.querySelectorAll('.question-code-block, .code-option, .english-code');
+            
+            codeBlocks.forEach(block => {
+                block.classList.add('code-protection');
+                
+                // إضافة حدث لمنع النسخ من الكود
+                block.addEventListener('copy', function(e) {
+                    e.preventDefault();
+                    showProtectionMessage();
+                });
+            });
+        }
+        
+        // تهيئة الحماية بعد تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة الحماية
+            setupProtection();
+            
+            // التهيئة الأصلية
+            document.getElementById('questionsCount').textContent = 115;
+            document.getElementById('totalQuestions').textContent = 115;
+            document.getElementById('totalQuestions2').textContent = 115;
+        });
+        
+        /* ----------------------------
+           أسئلة جافا سكريبت للصف الأول الثانوي
+           تم تصحيح الأخطاء وضبط عدد الخيارات
+        ---------------------------- */
+        
+        let questions = [
+        /* السؤال 1 */
+        {
+            q: "اختر البرنامج الصحيح لعرض \"Hello\" في وحدة التحكم:",
+            opts: ["console.log(\"Hello\");", "console.logHello;", "consolelog(\"Hello\");", "log.console(\"Hello\");"],
+            ans: 0,
+            hint: "console.log() هي الدالة الصحيحة لعرض النصوص في وحدة التحكم. تأكد من النقاط والأقواس والأقواس المعقوفة."
+        },
+        /* السؤال 2 */
+        {
+            q: "اعرض \"Good morning\" في وحدة التحكم:",
+            opts: ["console.log(\"Good morning\");", "log.console(\"Good morning\");", "console.log(\"Good Morning\");", "log.console (Good morning);"],
+            ans: 0,
+            hint: "استخدم console.log() مع النص بين علامتي اقتباس مزدوجة. لاحظ أن \"Good Morning\" بحرف M كبير مختلف عن \"Good morning\"."
+        },
+        /* السؤال 3 */
+        {
+            q: "يرجى اختيار الطريقة الصحيحة لكتابة التعليق:",
+            opts: ["Write your comments here.//", "//Write your comments here.", "/Write your comments here. 5 /Write your comments here./", "/* Write your comments here */"],
+            ans: 1,
+            hint: "التعليق في جافا سكريبت يبدأ بـ // للسطر الواحد، أو /* */ للأكثر من سطر. // يجب أن تكون في بداية السطر أو بعد كود."
+        },
+        /* السؤال 4 */
+        {
+            q: "اختر البرنامج الصحيح لعرض نتيجة حساب 100+50 في وحدة التحكم:",
+            opts: ["console.log(50 + 100\");", "console.log(\"50\" + \"100\");", "console.log(50\" + \"100);", "console.log(50 + 100);"],
+            ans: 3,
+            hint: "لحساب وعرض ناتج جمع أرقام، استخدم console.log(50 + 100) بدون علامات اقتباس حول الأرقام. الأقواس المعقوفة تحوي العملية الحسابية."
+        },
+        /* السؤال 5 */
+        {
+            q: "اختر الرمز الصحيح للقسمة المستخدم في البرنامج:",
+            opts: ["(+)", "(/)", "(÷)", "(//)"],
+            ans: 1,
+            hint: "الرمز / يستخدم للقسمة في جافا سكريبت. ÷ ليس معترفًا به. // يستخدم للتعليق في بعض اللغات الأخرى."
+        },
+        /* السؤال 6 */
+        {
+            q: "اجعل الكمبيوتر يحسب 19+40 ويعرض نتيجة الحساب في وحدة التحكم:",
+            opts: ["console.log(19+40);", "log.console(1940);", "console.log(19+40\");", "console.log(19\"40\");"],
+            ans: 0,
+            hint: "لحساب 19+40 واستخدام console.log() لعرض النتيجة: console.log(19+40). تأكد من إغلاق الأقواس ووضع الفاصلة المنقوطة."
+        },
+        /* السؤال 7 */
+        {
+            q: "اختر البرنامج الصحيح لعرض \"Today is the 17th. 7 days ago was the 10th\" في وحدة التحكم:",
+            opts: ["console.log(\"Today is the 17th.7 days ago was the \" + (17-7) + \"th.\");", "console.log(\"Today is the 17th.7 days ago was the (17-7)th.\");", "console.log(\"Today is the 17th.7 days ago was the \" + \"17 - 7\" + \"th.\");", "console.log(\"Today is the 17th.7 days ago was the + 17 -7 + th.\");"],
+            ans: 0,
+            hint: "اجمع النصوص باستخدام +، واحسب 17-7 داخل أقواس ليتم تنفيذه كعملية حسابية أولاً. (17-7) = 10."
+        },
+        /* السؤال 8 */
+        {
+            q: "اجعل الكمبيوتر يحسب 2*5 ويعرض \"The answer is 10.\" في وحدة التحكم:",
+            opts: ["console.log(\"The answer is \" +(2 * 5)+\".\");", "console.log(\"The answer is \" +2* 5+.);", "console.log(\"The answer is 10.\");", "console.log(\"The answer is 2 * 5\");"],
+            ans: 0,
+            hint: "اجمع النص مع نتيجة العملية الحسابية (2*5) باستخدام +. ضع العملية بين أقواس لضمان الأولوية: (2 * 5)."
+        },
+        /* السؤال 9 */
+        {
+            q: "اختر البرنامج الصحيح لإعلان المتغير score:",
+            opts: ["score let;", "score =;", "let score;", "score;"],
+            ans: 2,
+            hint: "لتعريف متغير جديد استخدم let متبوعًا باسم المتغير: let score; ثم يمكنك تعيين قيمة لاحقًا: score = 100;"
+        },
+        /* السؤال 10 */
+        {
+            q: "اختر البرنامج الصحيح لعرض قيمة المتغير score في وحدة التحكم:",
+            opts: ["console.log score;", "console.log(\"score\");", "console.log = score;", "console.log(score);"],
+            ans: 3,
+            hint: "لعرض قيمة متغير، استخدم console.log(score) بدون علامات اقتباس حول اسم المتغير. إذا وضعت علامات اقتباس، سيعرض النص \"score\" بدلاً من قيمة المتغير."
+        },
+        /* السؤال 11 */
+        {
+            q: "تم الإعلان عن المتغير number، أسند له القيمة 100:",
+            opts: ["number100;", "number =100;", "number = \"100\";", ";(100)= number"],
+            ans: 1,
+            hint: "لتعيين قيمة لمتغير، استخدم اسم المتغير متبوعًا بـ = ثم القيمة: number = 100; بدون علامات اقتباس لجعلها رقمًا، أو بعلامات اقتباس لجعلها نصًا."
+        },
+        /* السؤال 12 */
+        {
+            q: "أسند قيمة المتغير number مضافاً إليها 10:",
+            opts: ["number = 100 + 10;", "number = number / 10;", "number + 10;", "number = number + 10;"],
+            ans: 3,
+            hint: "لزيادة قيمة المتغير بمقدار 10، استخدم: number = number + 10; أو number += 10; (صيغة مختصرة)."
+        },
+        /* السؤال 13 */
+        {
+            q: "اختر برنامجاً يقول: \"إذا التعبير الشرطي إذن المعالجة\":",
+            opts: ["(conditional) if {processing}", "if {processing}(conditional)", "if (conditional){processing}", "(conditional){processing} if"],
+            ans: 2,
+            hint: "صيغة if الصحيحة: if (condition) { code }. الشرط بين أقواس، والكود بين أقواس معقوفة."
+        },
+        /* السؤال 14 */
+        {
+            q: "اختر عبارة الشرط قيمة المتغير num تساوي 50:",
+            opts: ["50 >= num", "num = 50", "num == 50", "50 = num"],
+            ans: 2,
+            hint: "للمقارنة بين قيمتين استخدم == أو ===. = تستخدم للتخصيص (تعيين قيمة). == تقارن القيمة مع تحويل النوع، === تقارن القيمة والنوع."
+        },
+        /* السؤال 15 */
+        {
+            q: "يرجى اختيار نتيجة إخراج البرنامج التالي:<br><div class='question-code-block'>let num = 200;<br>console.log(num == 100);</div>",
+            opts: ["true", "false"],
+            ans: 1,
+            hint: "num = 200، لذا num == 100 هي false لأن 200 لا تساوي 100. لاحظ أن num = 200 تستخدم = للتخصيص، بينما num == 100 تستخدم == للمقارنة."
+        },
+        /* السؤال 16 */
+        {
+            q: "اختر برنامجاً يقول إذا كان التعبير - فافعل A، وإلا فافعل B:",
+            opts: ["if (conditional) else {B} {A}", "else (conditional){A} if {B}", "else{B} if (conditional) {A}", "if (conditional){A} else{B}"],
+            ans: 3,
+            hint: "صيغة if-else الصحيحة: if (condition) { A } else { B }. else تأتي مباشرة بعد كتلة if."
+        },
+        /* السؤال 17 */
+        {
+            q: "اختر برنامجاً يحتوي على التعبير الشرطي قيمة المتغير num أصغر من أو تساوي 80:",
+            opts: ["num <= 80", "num == 80", "num > 80", "num < 80"],
+            ans: 0,
+            hint: "<= يعني أصغر من أو يساوي، < يعني أصغر من فقط. تذكر أن الرمز يشير إلى اتجاه المقارنة."
+        },
+        /* السؤال 18 */
+        {
+            q: "اختر برنامجاً يحتوي على الشرط قيمة المتغير num أكبر من 30:",
+            opts: ["num < 30", "num == 30", "num > 30", "30 =< num"],
+            ans: 2,
+            hint: "> يعني أكبر من. الرمز الصحيح للمقارنة هو num > 30. =< غير صحيح، الصحيح هو <= لأصغر من أو يساوي."
+        },
+        /* السؤال 19 */
+        {
+            q: "اختر برنامجاً يقول \"If ~, do A; if not, do B.\":",
+            opts: ["if (conditional){A} else if {B}", "if (conditional) (conditional) else if {A}{B}", "if (conditional){A}{Belse if (conditional)", "if (conditional){A}else if (conditional) {B}"],
+            ans: 3,
+            hint: "else if تُستخدم لشروط متعددة بعد if الأولى. else if (condition) تنفذ إذا كان الشرط الأول false والثاني true."
+        },
+        /* السؤال 20 */
+        {
+            q: "اختر نتيجة المخرجات للبرنامج التالي:<br><div class='question-code-block'>let score = 62;<br>if (score == 100) {<br>  console.log(\"Perfect score\");<br>} else if (score >= 80) {<br>  console.log(\"So close\");<br>} else if (score >= 60) {<br>  console.log(\"Pass\");<br>}</div>",
+            opts: ["Pass", "So close", "Perfect score", "No output"],
+            ans: 0,
+            hint: "score = 62، لذا الشرط الأول false، الثاني false (62 < 80)، الثالث true (62 >= 60) فيتم عرض \"Pass\". يتم التحقق بالترتيب."
+        },
+        /* السؤال 21 */
+        {
+            q: "اختر نتيجة الإخراج للبرنامج التالي:<br><div class='question-code-block'>let num = 10;<br>console.log(num == 10);</div>",
+            opts: ["true", "false"],
+            ans: 0,
+            hint: "num = 10، لذا num == 10 هي true. == تقارن القيمة مع تحويل النوع إذا لزم الأمر."
+        },
+        /* السؤال 22 */
+        {
+            q: "اختر نتيجة المخرجات للبرنامج التالي:<br><div class='question-code-block'>let score = 92;<br>if (score == 100) {<br>  console.log(\"Perfect score\");<br>} else if (score >= 80) {<br>  console.log(\"So close\");<br>} else if (score >= 60) {<br>  console.log(\"Pass\");<br>}</div>",
+            opts: ["Pass", "So close", "Perfect score", "No output"],
+            ans: 1,
+            hint: "score = 92، الشرط الأول false، الثاني true (92 >= 80) فيتم عرض \"So close\". لا يتم التحقق من الشروط التالية بعد أن يجد شرطًا صحيحًا."
+        },
+        /* السؤال 23 */
+        {
+            q: "اختر برنامجاً يعني \"A and B\":",
+            opts: ["A // B", "A & B", "A && B", "A == B"],
+            ans: 2,
+            hint: "&& هو العامل المنطقي AND (و). يعيد true فقط إذا كان كل من A و B true. & هو عامل bitwise AND مختلف."
+        },
+        /* السؤال 24 */
+        {
+            q: "اختر برنامجاً يعني \"A or B\":",
+            opts: ["A || B", "A && B", "A<B", "A == B"],
+            ans: 0,
+            hint: "|| هو العامل المنطقي OR (أو). يعيد true إذا كان A أو B أو كلاهما true."
+        },
+        /* السؤال 25 */
+        {
+            q: "الرجاء اختيار نتيجة الإخراج عند تنفيذ البرنامج التالي:<br><div class='question-code-block'>let age = 20;<br>if (age <= 18 || age >= 60) {<br>  console.log(\"20% OFF\");<br>} else {<br>  console.log(\"Regular Price\");<br>}</div>",
+            opts: ["20% OFF", "لا يوجد إخراج", "Regular Price"],
+            ans: 2,
+            hint: "age = 20، ليس <= 18 وليس >= 60، لذا الشرط false ويتم تنفيذ else: \"Regular Price\". || تعني OR، تحتاج أن يكون أحد الشرطين صحيحًا."
+        },
+        /* السؤال 26 */
+        {
+            q: "اختر أول شيء ستكتبه في برنامج يمثل \"إخراج الكلمة apple إلى وحدة التحكم 10 مرات متتالية\":",
+            opts: ["if", "num", "let", "for"],
+            ans: 3,
+            hint: "للتكرار 10 مرات، استخدم حلقة for. الصيغة: for (let i = 0; i < 10; i++) { console.log('apple'); }"
+        },
+        /* السؤال 27 */
+        {
+            q: "اختر البرنامج الصحيح لإضافة 1 إلى المتغيرة i:",
+            opts: ["i+", "i++", "1+1", "i++1"],
+            ans: 1,
+            hint: "i++ تزيد قيمة i بمقدار 1 (post-increment). هناك أيضًا ++i (pre-increment). i++ تعيد القيمة الأصلية ثم تزيد، ++i تزيد ثم تعيد."
+        },
+        /* السؤال 28 */
+        {
+            q: "يرجى اختيار الإجابة الصحيحة للبرنامج الذي يكرر العملية المحددة 10 مرات:",
+            opts: ["ifor (let i=0; i++; i<10) (Specified process", "for (i<10; let i=0; i++) {Specified process}", "for {Specified process} (let i=0; i<10; i++)", "for (let i=0; i<10; i++) {Specified process}"],
+            ans: 3,
+            hint: "صيغة for الصحيحة: for (let i=0; i<10; i++) { code }. الأجزاء بالترتيب: التهيئة، الشرط، التحديث."
+        },
+        /* السؤال 29 */
+        {
+            q: "الرجاء اختيار ناتج تشغيل البرنامج التالي:<br><div class='question-code-block'>let num = 9;<br>if (num <= 3 || num >= 7) {<br>  console.log(\"A\");<br>} else {<br>  console.log(\"B\");<br>}</div>",
+            opts: ["B", "لا يوجد إخراج", "A"],
+            ans: 2,
+            hint: "num = 9، الشرط: 9 <= 3 (false) OR 9 >= 7 (true) = true، لذا يطبع \"A\". || تعني OR، تكفي true واحدة."
+        },
+        /* السؤال 30 */
+        {
+            q: "الرجاء اختيار ناتج تشغيل البرنامج التالي:<br><div class='question-code-block'>for (let i = 0; i < 2; i++) {<br>  console.log(\"Hello\");<br>}</div>",
+            opts: ["No output", "Hello Hello Hello", "Hello", "Hello Hello"],
+            ans: 3,
+            hint: "الحلقة تعمل مرتين (i=0 و i=1)، لذا تطبع \"Hello\" مرتين. الشرط i < 2 يعني تتوقف عندما i = 2."
+        },
+        /* السؤال 31 */
+        {
+            q: "اختر البرنامج الصحيح لإنشاء دالة يكون اسمها calc واسم معاملها num:",
+            opts: ["(num) calc function {processing}", "(num) function calc {processing}", "function calc (num) {processing}", "function (num) calc (processing}"],
+            ans: 2,
+            hint: "صيغة تعريف الدالة: function name(parameter) { code }. الكلمة function أولاً، ثم الاسم، ثم المعلمات بين أقواس."
+        },
+        /* السؤال 32 */
+        {
+            q: "اختر الدالة الصحيحة للتقريب:",
+            opts: ["Math.round(1.8)", "Math.roundoff (1.8)", "round. Math(1.8)", "round(1.8)"],
+            ans: 0,
+            hint: "Math.round() تقرب العدد إلى أقرب عدد صحيح. 1.8 تقرب إلى 2. هناك أيضًا Math.floor() (تقرب لأسفل) وMath.ceil() (تقرب لأعلى)."
+        },
+        /* السؤال 33 */
+        {
+            q: "يرجى تحديد ناتج تشغيل البرنامج التالي:<br><div class='question-code-block'>console.log(Math.max(20,40,60));</div>",
+            opts: ["120", "40", "20", "60"],
+            ans: 3,
+            hint: "Math.max() تعيد أكبر قيمة من القيم المعطاة. 60 هي الأكبر بين 20، 40، 60. Math.min() تعيد الأصغر."
+        },
+        /* السؤال 34 */
+        {
+            q: "الرجاء اختيار ناتج تشغيل البرنامج التالي:<br><div class='question-code-block'>function calc(num) {<br>  let result = num * 3;<br>  return result;<br>}<br>console.log(calc(5));</div>",
+            opts: ["9", "5", "3", "15"],
+            ans: 3,
+            hint: "calc(5) تحسب 5 * 3 = 15. return تعيد القيمة إلى مكان استدعاء الدالة."
+        },
+        /* السؤال 35 */
+        {
+            q: "اختر البرنامج الصحيح لإخراج القيم العشوائية:",
+            opts: ["console.log(Math.min());", "console.log(Math.random());", "console.log(Math.max());", "console.log(random());"],
+            ans: 1,
+            hint: "Math.random() تُعيد عدد عشوائي بين 0 (شامل) و1 (غير شامل). مثال: 0.123456789."
+        },
+        /* السؤال 36 */
+        {
+            q: "اختر الدالة الصحيحة لقطع الكسور العشرية:",
+            opts: ["console.log(Math.min(10.5));", "console.log(Math.round(10.5));", "console.log(Math.max(10.5));", "console.log(Math.floor(10.5));"],
+            ans: 3,
+            hint: "Math.floor() تقرب العدد لأسفل إلى أقرب عدد صحيح (10.5 → 10). Math.round() تقرب إلى الأقرب (10.5 → 11)."
+        },
+        /* السؤال 37 */
+        {
+            q: "اختر ناتج تشغيل البرنامج التالي:<br><div class='question-code-block'>console.log(Math.floor(7.7));</div>",
+            opts: ["7.7", "No output", "7", "8"],
+            ans: 2,
+            hint: "Math.floor(7.7) تعيد 7 (تقرب لأسفل). Math.ceil(7.7) تعيد 8 (تقرب لأعلى). Math.round(7.7) تعيد 8 (تقرب إلى الأقرب)."
+        },
+        /* السؤال 38 */
+        {
+            q: "اختر البرنامج الصحيح لإنشاء دالة يكون اسمها sum واسم الوسيط num:",
+            opts: ["(num)function sum {processing}", "function sum(num) {processing}", "function(num) sum {processing}", "(num)sum function {processing}"],
+            ans: 1,
+            hint: "صيغة تعريف الدالة: function name(parameter) { code }. يجب أن تبدأ بـ function ثم اسم الدالة ثم المعلمات."
+        },
+        /* السؤال 39 */
+        {
+            q: "اختر الدالة الصحيحة لاستخراج القيمة العظمى من مجموعة قيم:",
+            opts: ["console.log(Math.min(10,5));", "console.log(Math.round(10.5));", "console.log(Math.max(10,5));", "console.log(Math.floor(10.5));"],
+            ans: 2,
+            hint: "Math.max() تعيد أكبر قيمة (10 > 5). يمكن إعطاؤها أي عدد من المعلمات: Math.max(1,2,3,4,5)."
+        },
+        /* السؤال 40 */
+        {
+            q: "اختر الدالة الصحيحة لاستخراج القيمة الصغرى من مجموعة قيم:",
+            opts: ["console.log(Math.min(20,50));", "console.log(Math.round(20.5));", "console.log(Math.max(20,50));", "console.log(Math.floor(20.5));"],
+            ans: 0,
+            hint: "Math.min() تعيد أصغر قيمة (20 < 50). يمكن إعطاؤها أي عدد من المعلمات: Math.min(10,20,30,40)."
+        },
+        /* السؤال 41 */
+        {
+            q: "اختر نوع البيانات الصحيح للبرنامج التالي:<br><div class='question-code-block'>console.log(30+50);</div>",
+            opts: ["Numerical value", "String", "No particular data type", "Boolean"],
+            ans: 0,
+            hint: "30+50 = 80، وهو رقم (Number). console.log() تعرض النتيجة 80 كرقم."
+        },
+        /* السؤال 42 */
+        {
+            q: "اختر البرنامج الصحيح الذي يُخرج \"string\":",
+            opts: ["console.log(string \"1\");", "console.log(typeof 1);", "console.log(typeof \"1\");", "console.log(Number \"1\");"],
+            ans: 2,
+            hint: "typeof \"1\" يعيد \"string\" لأن \"1\" هو نص. typeof 1 يعيد \"number\". typeof يعيد نوع البيانات كسلسلة نصية."
+        },
+        /* السؤال 43 */
+        {
+            q: "اختر ناتج تنفيذ البرنامج التالي:<br><div class='question-code-block'>console.log(500 === 100);</div>",
+            opts: ["false", "true", "string", "numerical value"],
+            ans: 0,
+            hint: "500 لا يساوي 100، لذا النتيجة false. === تقارن القيمة والنوع، وكلاهما أرقام ولكن القيم مختلفة."
+        },
+        /* السؤال 44 */
+        {
+            q: "اختر ناتج تنفيذ البرنامج التالي:<br><div class='question-code-block'>console.log(Number(\"Hello\"));</div>",
+            opts: ["true", "false", "number", "NaN"],
+            ans: 3,
+            hint: "Number(\"Hello\") يحول النص إلى رقم، لكن \"Hello\" ليس رقمًا صحيحًا، لذا النتيجة NaN (Not a Number). NaN يعني 'ليس رقمًا'."
+        },
+        /* السؤال 45 */
+        {
+            q: "اختر ناتج تنفيذ البرنامج التالي:<br><div class='question-code-block'>let num = [5, 10, 15, 20, 25];<br>console.log(num[2]);</div>",
+            opts: ["20", "15", "10", "5"],
+            ans: 1,
+            hint: "الفهرسة تبدأ من 0: num[0]=5, num[1]=10, num[2]=15, num[3]=20, num[4]=25. لذا num[2] = 15."
+        },
+        /* السؤال 46 */
+        {
+            q: "اختر ناتج تنفيذ البرنامج التالي:<br><div class='question-code-block'>let num = [1, 2, 3];<br>let sum = 0;<br>for (let i = 0; i < 3; i++) {<br>  sum = sum + num[i];<br>}<br>console.log(sum);</div>",
+            opts: ["2", "6", "3", "1"],
+            ans: 1,
+            hint: "الحلقة تجمع عناصر المصفوفة: 1+2+3 = 6. sum تبدأ من 0، ثم تضيف كل عنصر: 0+1=1, 1+2=3, 3+3=6."
+        },
+        /* السؤال 47 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يعرض \"Good morning\" في وحدة التحكم:",
+            opts: [
+                "console.log(\"Good morning\");",
+                "log.console(\"Good morning\");",
+                "console.log(Good morning);",
+                "print(\"Good morning\");"
+            ],
+            ans: 0,
+            hint: "استخدم console.log() مع النص بين علامتي اقتباس مزدوجة. console.log هي الدالة القياسية في المتصفحات."
+        },
+        /* السؤال 48 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يعرض \"Programming\" في وحدة التحكم:",
+            opts: [
+                "display(\"Programming\");",
+                "console.log(\"Programming\");",
+                "log.console(\"Programming\");",
+                "print(\"Programming\");"
+            ],
+            ans: 1,
+            hint: "console.log() هي الدالة القياسية لعرض النصوص في وحدة تحكم المتصفح. تأكد من وجود الفاصلة المنقوطة في النهاية."
+        },
+        /* السؤال 49 */
+        {
+            q: "كيف تكتب برنامجاً يعلق سطر console.log(\"Rick.\") بحيث تكون المخرجات:<br>Hello.<br>My name is<br>Cody.",
+            opts: [
+                "console.log(\"Hello.\"); console.log(\"My name is\"); // console.log(\"Rick.\"); console.log(\"Cody.\");",
+                "console.log(\"Hello.\"); console.log(\"My name is\"); console.log(\"Rick.\"); console.log(\"Cody.\");",
+                "console.log(\"Hello.\"); console.log(\"My name is\"); /* console.log(\"Rick.\"); */ console.log(\"Cody.\");",
+                "console.log(\"Hello.\"); console.log(\"My name is\"); # console.log(\"Rick.\"); console.log(\"Cody.\");"
+            ],
+            ans: 0,
+            hint: "استخدم // للتعليق على سطر واحد في جافا سكريبت. التعليقات لا تنفذ وهي لشرح الكود."
+        },
+        /* السؤال 50 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يحسب 40+19 ويعرض النتيجة في وحدة التحكم:",
+            opts: [
+                "console.log(40 + 19);",
+                "console.log(\"40 + 19\");",
+                "print(40 + 19);",
+                "display(40+19);"
+            ],
+            ans: 0,
+            hint: "ضع العملية الحسابية داخل console.log() بدون علامات اقتباس. مع الأقواس، سيتم حساب 40+19 أولاً (=59) ثم عرضه."
+        },
+        /* السؤال 51 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يحسب 2- (ناقص 2) ويعرض النتيجة في وحدة التحكم:",
+            opts: [
+                "console.log(-2);",
+                "console.log(2-);",
+                "console.log(\"-2\");",
+                "console.log(2);"
+            ],
+            ans: 0,
+            hint: "-2 يمثل الرقم سالب اثنين، ضعه داخل console.log(). علامة - قبل الرقم تعني أنه سالب."
+        },
+        /* السؤال 52 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يحسب 15 + 5 ويعرض النتيجة في وحدة التحكم:",
+            opts: [
+                "console.log(15 + 5);",
+                "console.log(\"15 + 5\");",
+                "console.log(15) + console.log(5);",
+                "log(15+5);"
+            ],
+            ans: 0,
+            hint: "استخدم console.log() مع العملية الحسابية داخلها. سيتم حساب 15+5 (=20) ثم عرض الرقم 20."
+        },
+        /* السؤال 53 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يحسب 2*5 ويعرض \"The answer is 10.\" في وحدة التحكم:",
+            opts: [
+                "console.log(\"The answer is \" + (2 * 5) + \".\");",
+                "console.log(\"The answer is 2 * 5\");",
+                "console.log(\"The answer is 10.\");",
+                "console.log(\"The answer is \" + 2 * 5 + \".\");"
+            ],
+            ans: 0,
+            hint: "اجمع النص مع نتيجة العملية الحسابية باستخدام +، وضع العملية بين أقواس لتنفيذها أولاً. (2 * 5) = 10."
+        },
+        /* السؤال 54 */
+        {
+            q: "اختر الكود الصحيح لإنشاء برنامج للإعلان عن المتغير number:",
+            opts: [
+                "var number;",
+                "let number;",
+                "number;",
+                "const number;"
+            ],
+            ans: 1,
+            hint: "let هي الكلمة المفتاحية الحديثة لتعريف المتغيرات في جافا سكريبت. var قديمة ولكنها لا تزال تعمل. const للمتغيرات الثابتة."
+        },
+        /* السؤال 55 */
+        {
+            q: "اختر الكود الصحيح لأسند القيمة 100 إلى المتغير number:",
+            opts: [
+                "number = 100;",
+                "number == 100;",
+                "number: 100;",
+                "100 = number;"
+            ],
+            ans: 0,
+            hint: "استخدم = لتعيين قيمة لمتغير. == للمقارنة. تأكد من تعريف المتغير أولاً بـ let أو var أو const."
+        },
+        /* السؤال 56 */
+        {
+            q: "اختر الكود الصحيح لأسند قيمة المتغير number مضافاً إليها 10، ثم اعرض القيمة في وحدة التحكم:",
+            opts: [
+                "number = number + 10; console.log(number);",
+                "number + 10; console.log(number);",
+                "console.log(number + 10);",
+                "number += 10; console.log(number);"
+            ],
+            ans: 0,
+            hint: "استخدم number = number + 10; ثم console.log(number); أو استخدم الصيغة المختصرة number += 10; ثم console.log(number);"
+        },
+        /* السؤال 57 */
+        {
+            q: "اختر الكود الصحيح لأعلن عن المتغير num وأسند له 100، ثم إذا كان المتغير num يساوي 100 اطبع \"Correct\":",
+            opts: [
+                "let num = 100; if (num == 100) { console.log(\"Correct\"); }",
+                "num = 100; if num = 100 { console.log(\"Correct\"); }",
+                "let num = 100; if num == 100 { console.log(\"Correct\"); }",
+                "var num = 100; if (num == 100) console.log(\"Correct\");"
+            ],
+            ans: 0,
+            hint: "استخدم let لتعريف المتغير، if مع الشرط بين أقواس، والأقواس المعقوفة للكود. يمكن حذف الأقواس المعقوفة إذا كان سطر واحد فقط."
+        },
+        /* السؤال 58 */
+        {
+            q: "اختر الكود الصحيح لصرح عن المتغير num وأسند له القيمة 5، إذا كان يساوي 10 أخرج \"Win\"، وإلا أخرج \"Lose\":",
+            opts: [
+                "let num = 5; if (num == 10) { console.log(\"Win\"); } else { console.log(\"Lose\"); }",
+                "num = 5; if (num == 10) console.log(\"Win\"); else console.log(\"Lose\");",
+                "let num = 5; if num == 10 { console.log(\"Win\"); } else { console.log(\"Lose\"); }",
+                "var num = 5; if (num == 10) { console.log(\"Win\"); } else { console.log(\"Lose\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم الصيغة الكاملة if-else مع الأقواس المعقوفة للوضوح. num = 5 لذا الشرط false وينفذ else."
+        },
+        /* السؤال 59 */
+        {
+            q: "اختر الكود الصحيح لصرح عن المتغير score وأسند له 80، إذا كان أكبر من أو يساوي 60 أخرج \"pass\"، وإلا أخرج \"Fail\":",
+            opts: [
+                "let score = 80; if (score >= 60) { console.log(\"pass\"); } else { console.log(\"Fail\"); }",
+                "score = 80; if score >= 60 { console.log(\"pass\"); } else { console.log(\"Fail\"); }",
+                "let score = 80; if (score >= 60) console.log(\"pass\"); else console.log(\"Fail\");",
+                "var score = 80; if (score >= 60) { console.log(\"pass\"); } else { console.log(\"Fail\"); }"
+            ],
+            ans: 0,
+            hint: ">= تعني أكبر من أو يساوي، استخدمها في الشرط. score = 80 لذا الشرط true (80 >= 60) ويطبع \"pass\"."
+        },
+        /* السؤال 60 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: let num = 2; إذا كان num يساوي 1 اطبع \"One\"، وإذا كان يساوي 2 اطبع \"Two\":",
+            opts: [
+                "let num = 2; if (num == 1) { console.log(\"One\"); } else if (num == 2) { console.log(\"Two\"); }",
+                "let num = 2; if num == 1 { console.log(\"One\"); } else if num == 2 { console.log(\"Two\"); }",
+                "num = 2; if (num == 1) console.log(\"One\"); else if (num == 2) console.log(\"Two\");",
+                "let num = 2; if (num == 1) { console.log(\"One\"); } if (num == 2) { console.log(\"Two\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم else if للشروط المتعددة. num = 2 لذا الشرط الأول false والثاني true فيطبع \"Two\". لو استخدمت if منفصلة، سيتم التحقق في كلتيهما."
+        },
+        /* السؤال 61 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: let score = 82; إذا كان يساوي 100 اطبع \"Perfect score\"، وإذا كان أكبر من أو يساوي 80 اطبع \"Pass\":",
+            opts: [
+                "let score = 82; if (score == 100) { console.log(\"Perfect score\"); } else if (score >= 80) { console.log(\"Pass\"); }",
+                "score = 82; if score == 100 { console.log(\"Perfect score\"); } else if score >= 80 { console.log(\"Pass\"); }",
+                "let score = 82; if (score == 100) console.log(\"Perfect score\"); else if (score >= 80) console.log(\"Pass\");",
+                "var score = 82; if (score == 100) { console.log(\"Perfect score\"); } else if (score >= 80) { console.log(\"Pass\"); }"
+            ],
+            ans: 0,
+            hint: "else if تستخدم لشروط متعددة بعد if. score = 82 لذا الشرط الأول false والثاني true (82 >= 80) فيطبع \"Pass\"."
+        },
+        /* السؤال 62 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: let num = 4; إذا كان num <= 3 اطبع \"A\"، وإذا كان num >= 6 اطبع \"B\"، وإلا اطبع \"C\":",
+            opts: [
+                "let num = 4; if (num <= 3) { console.log(\"A\"); } else if (num >= 6) { console.log(\"B\"); } else { console.log(\"C\"); }",
+                "num = 4; if num <= 3 { console.log(\"A\"); } else if num >= 6 { console.log(\"B\"); } else { console.log(\"C\"); }",
+                "let num = 4; if (num <= 3) console.log(\"A\"); else if (num >= 6) console.log(\"B\"); else console.log(\"C\");",
+                "var num = 4; if (num <= 3) { console.log(\"A\"); } else if (num >= 6) { console.log(\"B\"); } else { console.log(\"C\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم التسلسل if - else if - else للشروط المتعددة. num = 4 ليس <=3 وليس >=6، لذا else وتطبع \"C\"."
+        },
+        /* السؤال 63 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: أعلن عن egg وأسند له 5، إذا كان يساوي 0 اطبع \"No stock\"، وإذا كان <= 3 اطبع \"Low stock\"، وإلا اطبع \"In stock\":",
+            opts: [
+                "let egg = 5; if (egg == 0) { console.log(\"No stock\"); } else if (egg <= 3) { console.log(\"Low stock\"); } else { console.log(\"In stock\"); }",
+                "egg = 5; if egg == 0 { console.log(\"No stock\"); } else if egg <= 3 { console.log(\"Low stock\"); } else { console.log(\"In stock\"); }",
+                "let egg = 5; if (egg == 0) console.log(\"No stock\"); else if (egg <= 3) console.log(\"Low stock\"); else console.log(\"In stock\");",
+                "var egg = 5; if (egg == 0) { console.log(\"No stock\"); } else if (egg <= 3) { console.log(\"Low stock\"); } else { console.log(\"In stock\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم التسلسل if - else if - else للشروط المتعددة. egg = 5 ليس 0 وليس <=3، لذا else وتطبع \"In stock\"."
+        },
+        /* السؤال 64 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: let a = 5; let b = 10; إذا كان a يساوي 5 أو يساوي 10 اطبع \"Condition met\":",
+            opts: [
+                "let a = 5; let b = 10; if (a == 5 || a == 10) { console.log(\"Condition met\"); }",
+                "a = 5; b = 10; if a == 5 || a == 10 { console.log(\"Condition met\"); }",
+                "let a = 5; let b = 10; if (a == 5 || a == 10) console.log(\"Condition met\");",
+                "var a = 5; var b = 10; if (a == 5 || a == 10) { console.log(\"Condition met\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم || للعامل المنطقي OR (أو). a = 5 لذا a == 5 true، حتى لو a == 10 false، النتيجة true لأن OR تحتاج واحدة صحيحة."
+        },
+        /* السؤال 65 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج: let a = 4; let b = 3; إذا كان a >= 2 و b >= 3 اطبع \"Condition met\":",
+            opts: [
+                "let a = 4; let b = 3; if (a >= 2 && b >= 3) { console.log(\"Condition met\"); }",
+                "a = 4; b = 3; if a >= 2 && b >= 3 { console.log(\"Condition met\"); }",
+                "let a = 4; let b = 3; if (a >= 2 && b >= 3) console.log(\"Condition met\");",
+                "var a = 4; var b = 3; if (a >= 2 && b >= 3) { console.log(\"Condition met\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم && للعامل المنطقي AND (و). a = 4 لذا a >= 2 true، b = 3 لذا b >= 3 true، كلاهما true لذا الشرط true."
+        },
+        /* السؤال 66 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يطبع \"Hello\" 7 مرات في وحدة التحكم:",
+            opts: [
+                "for (let i = 0; i < 7; i++) { console.log(\"Hello\"); }",
+                "for i = 0; i < 7; i++ { console.log(\"Hello\"); }",
+                "for (i = 0; i < 7; i++) { console.log(\"Hello\"); }",
+                "for (let i = 0; i <= 7; i++) { console.log(\"Hello\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم for loop مع بداية من 0 وتكرار طالما i < 7 (أي 0-6 = 7 مرات). إذا استخدمت i <= 7 ستكون 8 مرات."
+        },
+        /* السؤال 67 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يستدعي الدالة calc مع القيمة 3:",
+            opts: [
+                "function calc(num) { let result = num * 5; return result; } console.log(calc(3));",
+                "function calc(num) { let result = num * 5; return result; } calc(3);",
+                "function calc(num) { result = num * 5; return result; } console.log(calc(3));",
+                "func calc(num) { let result = num * 5; return result; } console.log(calc(3));"
+            ],
+            ans: 0,
+            hint: "عرف الدالة calc، ثم استدعها مع القيمة 3 وعرض الناتج بـ console.log(). calc(3) تحسب 3 * 5 = 15."
+        },
+        /* السؤال 68 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يستدعي الدالة calc مع القيمة 10:",
+            opts: [
+                "function calc(num) { let result = num * 7; return result; } console.log(calc(10));",
+                "function calc(num) { let result = num * 7; return result; } calc(10);",
+                "function calc(num) { result = num * 7; return result; } console.log(calc(10));",
+                "calc function(num) { let result = num * 7; return result; } console.log(calc(10));"
+            ],
+            ans: 0,
+            hint: "عرف الدالة calc، ثم استدعها مع القيمة 10 وعرض الناتج بـ console.log(). calc(10) تحسب 10 * 7 = 70."
+        },
+        /* السؤال 69 */
+        {
+            q: "اختر الكود الصحيح لتقريب 5.5 وعرض الناتج في وحدة التحكم:",
+            opts: [
+                "console.log(Math.round(5.5));",
+                "console.log(round(5.5));",
+                "console.log(Math.round(5.5);",
+                "console.log(Math.round 5.5);"
+            ],
+            ans: 0,
+            hint: "استخدم Math.round() لتقريب الأرقام. 5.5 تقرب إلى 6. تأكد من إغلاق جميع الأقواس."
+        },
+        /* السؤال 70 */
+        {
+            q: "اختر الكود الصحيح لتقريب 8.8 لأسفل إلى أقرب عدد صحيح وعرض الناتج:",
+            opts: [
+                "console.log(Math.floor(8.8));",
+                "console.log(Math.round(8.8));",
+                "console.log(floor(8.8));",
+                "console.log(Math.floor 8.8);"
+            ],
+            ans: 0,
+            hint: "Math.floor() تقرب لأسفل إلى أقرب عدد صحيح. 8.8 تصبح 8. Math.round() تقرب إلى الأقرب: 8.8 تصبح 9."
+        },
+        /* السؤال 71 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يطبع \"Excellent luck\" إذا كانت القيمة العشوائية >= 0.5، وإلا يطبع \"Bad luck\":",
+            opts: [
+                "if (Math.random() >= 0.5) { console.log(\"Excellent luck\"); } else { console.log(\"Bad luck\"); }",
+                "if Math.random() >= 0.5 { console.log(\"Excellent luck\"); } else { console.log(\"Bad luck\"); }",
+                "if (Math.random() >= 0.5) console.log(\"Excellent luck\"); else console.log(\"Bad luck\");",
+                "if (random() >= 0.5) { console.log(\"Excellent luck\"); } else { console.log(\"Bad luck\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم Math.random() مع if-else. Math.random() تعيد رقم بين 0 و1. إذا كان >= 0.5 (نصف الاحتمال) تطبع \"Excellent luck\"."
+        },
+        /* السؤال 72 */
+        {
+            q: "اختر الكود الصحيح لإنشاء برنامج يعيد عدداً صحيحاً عشوائياً بين 0 و 9:",
+            opts: [
+                "console.log(Math.floor(Math.random() * 10));",
+                "console.log(Math.random() * 10);",
+                "console.log(Math.floor(Math.random()) * 10);",
+                "console.log(floor(Math.random() * 10));"
+            ],
+            ans: 0,
+            hint: "Math.random() تعيد رقم بين 0 و1، اضربه في 10 لتحصل على رقم بين 0 و10، ثم استخدم Math.floor() لإزالة الكسور. النتيجة: 0 إلى 9."
+        },
+        /* السؤال 73 */
+        {
+            q: "اختر الكود الصحيح لتحديد نوع البيانات لـ \"7%\" وطباعته في وحدة التحكم:",
+            opts: [
+                "console.log(typeof \"7%\");",
+                "console.log(typeof 7%);",
+                "console.log(type(\"7%\"));",
+                "console.log(typeof \"7%\");"
+            ],
+            ans: 0,
+            hint: "استخدم typeof مع النص بين علامتي اقتباس. typeof \"7%\" يعيد \"string\". typeof 7% سيعطي خطأ لأن % عامل حسابي."
+        },
+        /* السؤال 74 */
+        {
+            q: "اختر الكود الصحيح لإنشاء مصفوفة باسم num تحتوي على القيم 15,10,5:",
+            opts: [
+                "let num = [15, 10, 5];",
+                "let num = [15, 10, 5];",
+                "num = [15, 10, 5];",
+                "var num = [15, 10, 5];"
+            ],
+            ans: 0,
+            hint: "استخدم الأقواس المربعة [] لإنشاء مصفوفة. العناصر تفصل بينها فواصل. يمكن استخدام let أو var أو const."
+        },
+        /* السؤال 75 */
+        {
+            q: "اختر الكود الصحيح لطباعة جميع قيم المصفوفة num = [5, 10, 15, 20, 25] في وحدة التحكم:",
+            opts: [
+                "let num = [5, 10, 15, 20, 25]; for (let i = 0; i < num.length; i++) { console.log(num[i]); }",
+                "num = [5, 10, 15, 20, 25]; for i in num { console.log(i); }",
+                "let num = [5, 10, 15, 20, 25]; for (i = 0; i < num.length; i++) { console.log(num[i]); }",
+                "var num = [5, 10, 15, 20, 25]; for (let i = 0; i < num.length; i++) console.log(num[i]);"
+            ],
+            ans: 0,
+            hint: "استخدم for loop مع num.length للوصول إلى جميع العناصر. num.length = 5، الحلقة من 0 إلى 4."
+        },
+        /* السؤال 76 */
+        {
+            q: "اختر الكود الصحيح لطباعة طول المصفوفة num = [5, 10, 15, 20, 25] في وحدة التحكم:",
+            opts: [
+                "let num = [5, 10, 15, 20, 25]; console.log(num.length);",
+                "num = [5, 10, 15, 20, 25]; console.log(length(num));",
+                "let num = [5, 10, 15, 20, 25]; console.log(num.length());",
+                "var num = [5, 10, 15, 20, 25]; console.log(num.length);"
+            ],
+            ans: 0,
+            hint: "استخدم خاصية length بدون أقواس للحصول على طول المصفوفة. length خاصية وليست دالة. num.length = 5."
+        },
+        /* السؤال 77 */
+        {
+            q: "اختر الكود الصحيح لكتابة برنامج يعرض \"JavaScript is fun\" في وحدة التحكم:",
+            opts: [
+                "console.log(\"JavaScript is fun\");",
+                "display(\"JavaScript is fun\");",
+                "print(\"JavaScript is fun\");",
+                "log(\"JavaScript is fun\");"
+            ],
+            ans: 0,
+            hint: "استخدم console.log() لعرض النصوص في وحدة التحكم."
+        },
+        /* السؤال 78 */
+        {
+            q: "اختر الكود الصحيح لحساب 12 × 12 وعرض النتيجة:",
+            opts: [
+                "console.log(12 * 12);",
+                "console.log(\"12 * 12\");",
+                "print(12 * 12);",
+                "display(12 × 12);"
+            ],
+            ans: 0,
+            hint: "استخدم console.log() مع العملية الحسابية داخلها."
+        },
+        /* السؤال 79 */
+        {
+            q: "اختر الكود الصحيح لتعريف متغير اسمه age وتعيين القيمة 18 له:",
+            opts: [
+                "let age = 18;",
+                "age = 18;",
+                "var age: 18;",
+                "const age == 18;"
+            ],
+            ans: 0,
+            hint: "استخدم let لتعريف المتغير و = لتعيين القيمة."
+        },
+        /* السؤال 80 */
+        {
+            q: "اختر الكود الصحيح للتحقق إذا كان العمر أكبر من أو يساوي 18:",
+            opts: [
+                "if (age >= 18) { console.log(\"Adult\"); }",
+                "if age >= 18 { console.log(\"Adult\"); }",
+                "if (age > 18) { console.log(\"Adult\"); }",
+                "if age > 18 { console.log(\"Adult\"); }"
+            ],
+            ans: 0,
+            hint: "استخدم >= للتحقق من أكبر من أو يساوي، وضع الشرط بين أقواس."
+        },
+        /* السؤال 81 */
+        {
+            q: "اختر الكود الصحيح لحساب مجموع الأرقام من 1 إلى 5:",
+            opts: [
+                "let sum = 0; for (let i = 1; i <= 5; i++) { sum += i; } console.log(sum);",
+                "sum = 0; for i = 1 to 5 { sum = sum + i; } console.log(sum);",
+                "let sum = 0; for (i = 1; i < 6; i++) { sum = sum + i; } console.log(sum);",
+                "var sum = 0; for (let i = 1; i <= 5; i++) sum += i; console.log(sum);"
+            ],
+            ans: 0,
+            hint: "استخدم for loop لجمع الأرقام من 1 إلى 5."
+        },
+        /* السؤال 82 */
+        {
+            q: "في جافا سكريبت، أي من التالي يستخدم لتعريف متغير؟",
+            opts: ["var", "let", "const", "جميع ما سبق"],
+            ans: 3,
+            hint: "في جافا سكريبت يمكن استخدام var، let، const لتعريف المتغيرات. var قديمة، let وconst حديثتان."
+        },
+        /* السؤال 83 */
+        {
+            q: "المتغيرات التي يتم تعريفها بـ 'const' لا يمكن تغيير قيمتها.",
+            opts: ["صحيح", "خطأ"],
+            ans: 0,
+            hint: "const تستخدم لتعريف ثوابت لا يمكن إعادة تعيينها، لكن يمكن تغيير محتويات الكائنات والمصفوفات المعلنة بـ const."
+        },
+        /* السؤال 84 */
+        {
+            q: "ما نوع البيانات الذي يمثله الرقم 42 في جافا سكريبت؟",
+            opts: ["String", "Boolean", "Number", "Array"],
+            ans: 2,
+            hint: "الأرقام في جافا سكريبت من نوع Number سواء كانت صحيحة أو عشرية."
+        },
+        /* السؤال 85 */
+        {
+            q: "ما نتيجة typeof 'Hello' في جافا سكريبت؟",
+            opts: ["string", "number", "boolean", "undefined"],
+            ans: 0,
+            hint: "typeof يعيد نوع البيانات كسلسلة نصية. النصوص تعيد 'string'."
+        },
+        /* السؤال 86 */
+        {
+            q: "أي من الأسماء التالية صحيح لتعريف متغير في جافا سكريبت؟",
+            opts: ["1student", "student-name", "studentName", "student name"],
+            ans: 2,
+            hint: "أسماء المتغيرات يجب أن تبدأ بحرف أو _ أو $، ولا يمكن أن تحتوي على مسافات أو شرطات."
+        },
+        /* السؤال 87 */
+        {
+            q: "ما نتيجة 10 % 3 في جافا سكريبت؟",
+            opts: ["1", "3", "3.33", "0"],
+            ans: 0,
+            hint: "% هي عامل باقي القسمة. 10 ÷ 3 = 3 والباقي 1."
+        },
+        /* السؤال 88 */
+        {
+            q: "ما الفرق بين == و === في جافا سكريبت؟",
+            opts: ["لا فرق", "== تقارن القيمة فقط، === تقارن القيمة والنوع", "=== تقارن القيمة فقط، == تقارن القيمة والنوع", "== تستخدم للأرقام فقط"],
+            ans: 1,
+            hint: "== تقارن القيمة مع تحويل النوع تلقائياً، === تقارن القيمة والنوع دون تحويل."
+        },
+        /* السؤال 89 */
+        {
+            q: "ما نتيجة '5' + 3 في جافا سكريبت؟",
+            opts: ["8", "53", "خطأ", "undefined"],
+            ans: 1,
+            hint: "عند جمع نص مع رقم، يحول الرقم إلى نص ويتم الدمج. '5' + 3 = '53'."
+        },
+        /* السؤال 90 */
+        {
+            q: "ما نتيجة 10 == '10' في جافا سكريبت؟",
+            opts: ["true", "false", "undefined", "خطأ"],
+            ans: 0,
+            hint: "== تقارن القيمة مع تحويل النوع، '10' تتحول إلى 10، لذا 10 == 10 تعطي true."
+        },
+        /* السؤال 91 */
+        {
+            q: "العامل المنطقي AND يمثله الرمز:",
+            opts: ["&&", "||", "!", "&"],
+            ans: 0,
+            hint: "&& هو العامل المنطقي AND، || هو OR، ! هو NOT، & هو عامل bitwise AND."
+        },
+        /* السؤال 92 */
+        {
+            q: "أي من التالي صيغة صحيحة للشرط if في جافا سكريبت؟",
+            opts: ["if x > 5", "if (x > 5)", "if {x > 5}", "if [x > 5]"],
+            ans: 1,
+            hint: "صيغة if الصحيحة: if (condition) { code }. الشرط يجب أن يكون بين أقواس."
+        },
+        /* السؤال 93 */
+        {
+            q: "ما نتيجة الكود التالي: if(0) { console.log('صحيح'); } else { console.log('خطأ'); }",
+            opts: ["صحيح", "خطأ", "لا شيء", "خطأ في الصيغة"],
+            ans: 1,
+            hint: "0 تعتبر false في جافا سكريبت، لذا ينفذ else ويطبع 'خطأ'."
+        },
+        /* السؤال 94 */
+        {
+            q: "ماذا يحدث إذا لم نستخدم break في جملة switch؟",
+            opts: ["يتوقف البرنامج", "يستمر في تنفيذ الحالات التالية", "يعيد خطأ", "لا شيء"],
+            ans: 1,
+            hint: "بدون break، يستمر التنفيذ في الحالات التالية حتى يجد break أو ينتهي switch."
+        },
+        /* السؤال 95 */
+        {
+            q: "أي من التالي يستخدم للشروط المتعددة؟",
+            opts: ["if فقط", "if-else فقط", "if-else if-else", "switch فقط"],
+            ans: 2,
+            hint: "يمكن استخدام if-else if-else أو switch للشروط المتعددة."
+        },
+        /* السؤال 96 */
+        {
+            q: "ما عدد مرات تكرار الحلقة التالية: for(let i=0; i<5; i++)",
+            opts: ["4", "5", "6", "لا نهائي"],
+            ans: 1,
+            hint: "الحلقة تبدأ من 0 وتنتهي عندما i = 5 (أي i < 5 يصبح false)، لذا تتكرر 5 مرات (0,1,2,3,4)."
+        },
+        /* السؤال 97 */
+        {
+            q: "ما الفرق بين while و do-while؟",
+            opts: ["لا فرق", "do-while تنفذ مرة واحدة على الأقل", "while تنفذ مرة واحدة على الأقل", "while أسرع"],
+            ans: 1,
+            hint: "do-while تنفذ الكود أولاً ثم تتحقق من الشرط، لذا تنفذ مرة واحدة على الأقل."
+        },
+        /* السؤال 98 */
+        {
+            q: "ما وظيفة break في الحلقات؟",
+            opts: ["توقف الحلقة", "تتخطى التكرار الحالي", "تزيد العداد", "تعيد القيمة"],
+            ans: 0,
+            hint: "break توقف الحلقة تماماً وتخرج منها."
+        },
+        /* السؤال 99 */
+        {
+            q: "ما وظيفة continue في الحلقات؟",
+            opts: ["توقف الحلقة", "تتخطى التكرار الحالي وتكمل", "تزيد العداد", "تعيد القيمة"],
+            ans: 1,
+            hint: "continue تتخطى التكرار الحالي وتستمر في التكرار التالي."
+        },
+        /* السؤال 100 */
+        {
+            q: "كيف نعرف دالة في جافا سكريبت؟",
+            opts: ["function myFunction()", "def myFunction()", "func myFunction()", "function:myFunction()"],
+            ans: 0,
+            hint: "الكلمة المفتاحية function تستخدم لتعريف الدوال في جافا سكريبت."
+        },
+        /* السؤال 101 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>let num1 = 1;<br>let num2 = 5;<br>let ans = 0;<br>if (num1 > num2) {<br>  ans = num1;<br>} else if (num1 == num2) {<br>  ans = num1 + num2;<br>} else {<br>  ans = num2;<br>}<br>console.log(ans);</div>",
+            opts: ["0", "5", "6", "10"],
+            ans: 1,
+            hint: "num1 = 1، num2 = 5، الشرط الأول false، الشرط الثاني false، else ينفذ: ans = num2 = 5."
+        },
+        /* السؤال 102 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>let breakfast = \"خيز\";<br>breakfast = \"وجبة أرز\";<br>console.log(breakfast);</div>",
+            opts: ["\"خيز\"", "\"وجبة أرز\"", "\"breakfast\"", "خطأ في الكود"],
+            ans: 1,
+            hint: "يتم تعيين قيمة جديدة للمتغير breakfast ثم طباعتها، لذا الناتج هو \"وجبة أرز\"."
+        },
+        /* السؤال 103 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>let greeting = \".مرحل\";<br>console.log(greeting);<br>greeting = \".صباح الخبر\";<br>console.log(greeting);</div>",
+            opts: [".مرحل", ".صباح الخبر", ".مرحل ثم .صباح الخبر", ".صباح الخبر ثم .مرحل"],
+            ans: 2,
+            hint: "يطبع أولاً \".مرحل\" ثم \".صباح الخبر\"."
+        },
+        /* السؤال 104 */
+        {
+            q: "أي من الأكواد التالية يطبع \"مرحباً\" بشكل صحيح؟",
+            opts: [
+                "let hello = \".مرحباً\": console.log(hello);",
+                "let hello = \".مرحباً\": console.log = hello;",
+                "console.log(\".مرحباً\") = hello;",
+                "let hello = \".مرحباً\": print(hello);"
+            ],
+            ans: 0,
+            hint: "يجب استخدام console.log() بشكل صحيح مع النص بين علامتي اقتباس."
+        },
+        /* السؤال 105 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>console.log(2 * 3);<br>console.log(6 + 2);</div>",
+            opts: ["6 ثم 8", "5 ثم 8", "6 ثم 6", "8 ثم 6"],
+            ans: 0,
+            hint: "2 * 3 = 6، 6 + 2 = 8، يطبع 6 ثم 8."
+        },
+        /* السؤال 106 */
+        {
+            q: "أي من الأكواد التالية يطبع \"طابت ليلتك\" عند تنفيذه؟",
+            opts: [
+                "<div class='code-option'>let time = 22;<br>let str = \".مرحل\";<br>if (time > 22) {<br>  str = \".طابت ليلتك\";<br>}<br>console.log(str);</div>",
+                "<div class='code-option'>let time = 22;<br>let str = \".مرحل\";<br>if (time = 22) {<br>  str = \".طابت ليلتك\";<br>}<br>console.log(str);</div>"
+            ],
+            ans: 1,
+            hint: "الكود الثاني يستخدم time = 22 (تعيين) بدلاً من time == 22 (مقارنة)، مما يجعل الشرط true دائمًا."
+        },
+        /* السؤال 107 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>let time = 15;<br>if (time < 10) {<br>  console.log(\"صباح الخير\");<br>} else {<br>  console.log(\"مرحبا\");<br>}<br>time = 20;<br>console.log(time);</div>",
+            opts: ["\"مرحبا\" ثم 15", "\"صباح الخير\" ثم 20", "\"مرحبا\" ثم 20", "خطأ في الكود"],
+            ans: 2,
+            hint: "time = 15 أكبر من 10، لذا يطبع \"مرحبا\"، ثم يعين time = 20 ويطبعه."
+        },
+        /* السؤال 108 */
+        {
+            q: "أي من الأكواد التالية يطبع الناتج 300؟",
+            opts: [
+                "<div class='code-option'>let num1 = 10;<br>let num2 = 30;<br>if (num2 > num1) {<br>  console.log(num1 * num2);<br>}</div>",
+                "<div class='code-option'>let num1 = 10;<br>let num2 = 30;<br>else (num2 > num1) {<br>  console.log(num1 * num2);<br>}</div>"
+            ],
+            ans: 0,
+            hint: "الكود الأول صحيح: num2 > num1 (30 > 10) true، يطبع 10 * 30 = 300."
+        },
+        /* السؤال 109 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي؟<br><div class='question-code-block'>let num = 5;<br>let ans = 0;<br>num = ans;<br>console.log(num);<br>ans = num + 10;<br>console.log(ans);</div>",
+            opts: ["0 ثم 10", "5 ثم 15", "5 ثم 10", "0 ثم 15"],
+            ans: 0,
+            hint: "num = ans = 0، يطبع 0، ثم ans = 0 + 10 = 10، يطبع 10."
+        },
+        /* السؤال 110 */
+        {
+            q: "أي من الأكواد التالية يطبع 4 ثم 1؟",
+            opts: [
+                "<div class='code-option'>console.log(2 + 2);<br>console.log(2 / 2);</div>",
+                "<div class='code-option'>2 + 2;<br>2 / 2;</div>",
+                "<div class='code-option'>console.log(2 + 2);<br>console.log(2 + 2);</div>"
+            ],
+            ans: 0,
+            hint: "2 + 2 = 4، 2 / 2 = 1، console.log تطبع القيم."
+        },
+        /* السؤال 111 */
+        {
+            q: "أي من الأكواد التالية يطبع \"أحسنت\" إذا كان score = 70 و average = 65؟",
+            opts: [
+                "<div class='code-option'>if (score < average) {<br>  console.log(\"فلا؟\");<br>} else {<br>  console.log(\"أحسنت!\");<br>}</div>",
+                "<div class='code-option'>if (score > average) {<br>  console.log(\"أحسنت\");<br>} else {<br>  console.log(\"فلا؟\");<br>}</div>"
+            ],
+            ans: 1,
+            hint: "score = 70، average = 65، لذا score > average true، يطبع \"أحسنت\"."
+        },
+        /* السؤال 112 */
+        {
+            q: "أي من الأكواد التالية يطبع \"شروطه\" ثم \"قسم الإطفاء / الدفاع المدني\"؟",
+            opts: [
+                "<div class='code-option'>let num = 110;<br>if (num == 110) {<br>  console.log(\"شروطه\");<br>}<br>num = 119;<br>if (num == 119) {<br>  console.log(\"قسم الإطفاء / الدفاع المدني\");<br>}</div>",
+                "<div class='code-option'>let num = 110;<br>if (num == 119) {<br>  console.log(\"قسم الإطفاء / الدفاع المدني\");<br>}<br>num = 119;<br>if (num == 110) {<br>  console.log(\"شروطه\");<br>}</div>"
+            ],
+            ans: 0,
+            hint: "الكود الأول صحيح: num = 110، الشرط الأول true، يطبع \"شروطه\"، ثم num = 119، الشرط الثاني true، يطبع \"قسم الإطفاء / الدفاع المدني\"."
+        },
+        /* السؤال 113 */
+        {
+            q: "ما ناتج تنفيذ الكود التالي إذا كانت money = 1000 و apple = 200 و num = 5؟<br><div class='question-code-block'>money = money - apple + num;<br>if (money == 0) {<br>  console.log(\"استخدمتها كلياً\");<br>} else {<br>  console.log(\"بإمكانك شراؤها.\");<br>}</div>",
+            opts: ["\"استخدمتها كلياً\"", "\"بإمكانك شراؤها.\"", "خطأ في الكود", "لا شيء يطبع"],
+            ans: 1,
+            hint: "money = 1000 - 200 + 5 = 805، لا يساوي 0، لذا يطبع \"بإمكانك شراؤها.\""
+        },
+        /* السؤال 114 */
+        {
+            q: "أي من الأكواد التالية يطبع \"TOFAS Programming\" ثم النص الآخر؟",
+            opts: [
+                "<div class='code-option'>let num = 1;<br>let text1 = \"TOFAS Programming\";<br>let text2 = \".loop\";<br>if (num == 1) {<br>  console.log(text1);<br>}<br>console.log(text2);</div>",
+                "<div class='code-option'>let num = 1;<br>let text1 = \"TOFAS Programming\";<br>let text2 = \".loop\";<br>num == 1 {<br>  console.log(text1);<br>}<br>console.log(text2);</div>"
+            ],
+            ans: 0,
+            hint: "الكود الأول صحيح: if (num == 1) صحيح، يطبع \"TOFAS Programming\"، ثم يطبع \".loop\"."
+        },
+        /* السؤال 115 */
+        {
+            q: "أي من الأكواد التالية يطبع \"يوجد برتقال أكثر\" إذا كان appleCount = 5 و orangeCount = 7؟",
+            opts: [
+                "<div class='code-option'>if (appleCount > orangeCount) {<br>  console.log(\"يوجد تفاح أكثر\");<br>} else {<br>  console.log(\"يوجد برتقال أكثر\");<br>}</div>",
+                "<div class='code-option'>if (appleCount > orangeCount) {<br>  console.log(\"يوجد تفاح أكثر\");<br>} else if (appleCount < orangeCount) {<br>  console.log(\"يوجد برتقال أكثر\");<br>}</div>"
+            ],
+            ans: 1,
+            hint: "appleCount = 5، orangeCount = 7، لذا appleCount < orangeCount true، يطبع \"يوجد برتقال أكثر\"."
+        }
+        ];
+        
+        /* --------- وظائف المنصة المحسنة -------- */
+        
+        let current = 0;
+        let score = 0;
+        let attempts = 1;
+        let maxAttempts = 3;
+        let studentName = "";
+        let studentClass = "";
+        let timeLeft = 7200; // 120 دقيقة = 7200 ثانية
+        let timerInterval;
+        let userAnswers = new Array(questions.length).fill(null);
+        let lockedQuestions = new Array(questions.length).fill(false);
+        const optionLetters = ["أ", "ب", "ج", "د", "هـ"];
+        let autoNextTimeout = null;
+        
+        /* ============ دالة مساعدة للكشف عن النص العربي ============ */
+        function containsArabic(text) {
+            var arabicRegex = /[\u0600-\u06FF]/;
+            return arabicRegex.test(text);
+        }
+        
+        /* ============ دالة مساعدة للكشف عن الكود البرمجي ============ */
+        function isCodeOption(text) {
+            return text.includes("console.log") || text.includes("function") || 
+                   text.includes("if ") || text.includes("for ") || 
+                   text.includes("let ") || text.includes("var ") ||
+                   text.includes("return ") || text.includes("Math.") ||
+                   text.includes(";") || text.includes("{") || text.includes("}");
+        }
+        
+        /* ============ دالة مساعدة للكشف عن النص الإنجليزي ============ */
+        function isEnglishText(text) {
+            var english = /^[A-Za-z0-9\s\.,!?;:'\"\(\)\[\]\{\}<>\-\+=\*\/%&|]+$/;
+            return english.test(text) && !containsArabic(text) && !isCodeOption(text);
+        }
+        
+        /* ============ دالة لعرض رسالة التغذية الراجعة ============ */
+        function showFeedback(isCorrect) {
+            const feedbackMessage = document.getElementById('feedbackMessage');
+            const feedbackOverlay = document.getElementById('feedbackOverlay');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackSubtext = document.getElementById('feedbackSubtext');
+            
+            if (isCorrect) {
+                feedbackMessage.className = 'feedback-message correct';
+                feedbackIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                feedbackText.textContent = 'إجابة صحيحة!';
+                feedbackSubtext.textContent = 'أحسنت!';
+            } else {
+                feedbackMessage.className = 'feedback-message incorrect';
+                feedbackIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+                feedbackText.textContent = 'إجابة خاطئة';
+                feedbackSubtext.textContent = 'حاول مرة أخرى';
+            }
+            
+            feedbackOverlay.classList.add('show');
+            feedbackMessage.classList.add('show');
+            
+            if (autoNextTimeout) {
+                clearTimeout(autoNextTimeout);
+                autoNextTimeout = null;
+            }
+        }
+        
+        /* ============ دالة لإخفاء رسالة التغذية الراجعة ============ */
+        function hideFeedback() {
+            const feedbackMessage = document.getElementById('feedbackMessage');
+            const feedbackOverlay = document.getElementById('feedbackOverlay');
+            
+            feedbackMessage.classList.remove('show');
+            feedbackOverlay.classList.remove('show');
+            
+            if (autoNextTimeout) {
+                clearTimeout(autoNextTimeout);
+                autoNextTimeout = null;
+            }
+        }
+        
+        /* ============ دالة للانتقال إلى السؤال التالي ============ */
+        function proceedToNextQuestion() {
+            hideFeedback();
+            
+            if (current < questions.length - 1) {
+                current++;
+                loadQuestion();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            } else if (current === questions.length - 1) {
+                finishQuiz();
+            }
+        }
+        
+        /* ============ دالة تسجيل الدخول ============ */
+        function login() {
+            studentName = document.getElementById("studentName").value.trim();
+            studentClass = document.getElementById("studentClass").value.trim();
+            
+            if (studentName === "" || studentClass === "") {
+                showNotification("من فضلك أدخل اسمك وفصلك", "warning");
+                return;
+            }
+            
+            if (studentName.length < 2) {
+                showNotification("الرجاء إدخال اسم صحيح (ثلاثي)", "warning");
+                return;
+            }
+            
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("welcomeScreen").classList.remove("hidden");
+            
+            document.getElementById("welcomeMsg").innerHTML = `مرحبًا <span class="highlight">${studentName}</span> في اختبار جافا سكريبت`;
+            document.getElementById("studentInfoDisplay").innerHTML = `
+                <span><i class="fas fa-user-graduate"></i> ${studentName}</span>
+                <span><i class="fas fa-chalkboard-teacher"></i> الفصل: ${studentClass}</span>
+                <span><i class="fas fa-question-circle"></i> ${questions.length} سؤال</span>
+            `;
+            
+            showNotification("تم تسجيل الدخول بنجاح! اضغط على 'بدء الاختبار' للبدء", "success");
+        }
+        
+        /* ============ دالة بدء الاختبار ============ */
+        function startQuiz() {
+            document.getElementById("welcomeScreen").classList.add("hidden");
+            document.getElementById("quizScreen").classList.remove("hidden");
+            
+            document.getElementById("studentNameDisplay").textContent = studentName;
+            document.getElementById("studentClassDisplay").textContent = studentClass;
+            
+            startTimer();
+            loadQuestion();
+        }
+        
+        /* ============ دالة بدء المؤقت ============ */
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 300) {
+                    document.getElementById("timer").classList.add("warning");
+                }
+                
+                if (timeLeft <= 0) {
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+        
+        /* ============ دالة تحديث عرض المؤقت ============ */
+        function updateTimerDisplay() {
+            let min = Math.floor(timeLeft / 60);
+            let sec = timeLeft % 60;
+            document.getElementById("timeDisplay").textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+        }
+        
+        /* ============ دالة تحميل السؤال ============ */
+        function loadQuestion() {
+            let q = questions[current];
+            
+            let progressPercent = ((current + 1) / questions.length * 100).toFixed(1);
+            document.getElementById("progressBar").style.width = `${progressPercent}%`;
+            document.getElementById("currentQuestion").textContent = current + 1;
+            document.getElementById("progressPercent").textContent = `${progressPercent}%`;
+            
+            let answeredCount = userAnswers.filter(answer => answer !== null).length;
+            document.getElementById("answeredCount").textContent = answeredCount;
+            
+            updateLockStatus();
+            
+            document.getElementById("questionText").innerHTML = `<strong>السؤال ${current + 1}:</strong><br>${q.q}`;
+            
+            document.getElementById("hintText").classList.add("hidden");
+            document.getElementById("hintLink").innerHTML = `<i class="fas fa-lightbulb"></i> تلميح`;
+            
+            if (q.hint) {
+                document.getElementById("hintContent").innerHTML = q.hint;
+                document.getElementById("hintLink").style.display = "inline-flex";
+            } else {
+                document.getElementById("hintLink").style.display = "none";
+            }
+        
+            let html = "";
+            q.opts.forEach((o, i) => {
+                let checked = userAnswers[current] === i ? 'checked' : '';
+                let selectedClass = userAnswers[current] === i ? 'selected' : '';
+                let lockedClass = lockedQuestions[current] ? 'locked' : '';
+                let optionLetter = optionLetters[i] || (i + 1);
+                
+                let isCode = isCodeOption(o);
+                let isEnglish = isEnglishText(o);
+                let isMixed = containsArabic(o) && (o.includes("console") || o.includes("Math") || o.includes("function"));
+                
+                let optionContent = '';
+                if (isCode) {
+                    optionContent = `<div class="code-option">${o}</div>`;
+                } else if (isEnglish) {
+                    optionContent = `<div class="english-text">${o}</div>`;
+                } else if (isMixed) {
+                    optionContent = `<div class="english-code">${o}</div>`;
+                } else {
+                    optionContent = `<div>${o}</div>`;
+                }
+                
+                let onclickAttr = lockedQuestions[current] ? '' : `onclick="selectOption(${i})"`;
+                
+                html += `
+                    <div class="option-item ${selectedClass} ${lockedClass}" ${onclickAttr}>
+                        <label>
+                            <input type='radio' name='opt' value='${i}' ${checked} ${lockedQuestions[current] ? 'disabled' : ''}>
+                            <span class="option-letter">${optionLetter}</span>
+                            ${optionContent}
+                        </label>
+                    </div>
+                `;
+            });
+            document.getElementById("options").innerHTML = html;
+            
+            document.getElementById("prevButton").classList.toggle("hidden", current === 0);
+            document.getElementById("lastButton").classList.toggle("hidden", current === questions.length - 1);
+            document.getElementById("nextButton").innerHTML = current === questions.length - 1 ? 
+                `<i class="fas fa-flag-checkered"></i> إنهاء الاختبار` : 
+                `التالي <i class="fas fa-arrow-left"></i>`;
+                
+            hideFeedback();
+        }
+        
+        /* ============ دالة اختيار الإجابة ============ */
+        function selectOption(index) {
+            if (lockedQuestions[current]) {
+                showNotification("لا يمكنك تعديل هذه الإجابة بعد الانتقال للسؤال التالي", "warning");
+                return;
+            }
+            
+            userAnswers[current] = index;
+            
+            const isCorrect = index === questions[current].ans;
+            
+            let optionItems = document.querySelectorAll('.option-item');
+            optionItems.forEach((item, i) => {
+                item.classList.remove('selected', 'correct-answer', 'wrong-answer');
+                
+                if (i === index) {
+                    item.classList.add('selected');
+                }
+                
+                if (!isCorrect && i === questions[current].ans) {
+                    item.classList.add('correct-answer');
+                }
+            });
+            
+            if (isCorrect) {
+                optionItems[index].classList.add('correct-answer');
+            } else {
+                optionItems[index].classList.add('wrong-answer');
+            }
+            
+            let radioInputs = document.querySelectorAll('input[name="opt"]');
+            radioInputs[index].checked = true;
+            
+            let answeredCount = userAnswers.filter(answer => answer !== null).length;
+            document.getElementById("answeredCount").textContent = answeredCount;
+            
+            updateLockStatus();
+            
+            showFeedback(isCorrect);
+        }
+        
+        /* ============ دالة لتحديث حالة القفل ============ */
+        function updateLockStatus() {
+            const isLocked = lockedQuestions[current];
+            document.getElementById("lockedStatus").textContent = isLocked ? "مقفل" : "قابل للتعديل";
+            document.getElementById("lockedStatus").style.color = isLocked ? "var(--locked-color)" : "var(--correct-color)";
+        }
+        
+        /* ============ دالة عرض/إخفاء التلميح ============ */
+        function toggleHint() {
+            let hintText = document.getElementById("hintText");
+            let hintLink = document.getElementById("hintLink");
+            
+            if (hintText.classList.contains("hidden")) {
+                hintText.classList.remove("hidden");
+                hintLink.innerHTML = `<i class="fas fa-eye-slash"></i> إخفاء`;
+            } else {
+                hintText.classList.add("hidden");
+                hintLink.innerHTML = `<i class="fas fa-lightbulb"></i> تلميح`;
+            }
+        }
+        
+        /* ============ دالة الانتقال إلى السؤال التالي ============ */
+        function nextQuestion() {
+            if (userAnswers[current] !== null) {
+                lockedQuestions[current] = true;
+            }
+            
+            if (current < questions.length - 1) {
+                current++;
+                loadQuestion();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            } else if (current === questions.length - 1) {
+                finishQuiz();
+            }
+        }
+        
+        /* ============ دالة الانتقال إلى السؤال السابق ============ */
+        function previousQuestion() {
+            if (userAnswers[current] !== null) {
+                lockedQuestions[current] = true;
+            }
+            
+            if (current > 0) {
+                current--;
+                loadQuestion();
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
+        }
+        
+        /* ============ دالة الانتقال إلى السؤال الأخير (النهاية) ============ */
+        function goToLastQuestion() {
+            if (userAnswers[current] !== null) {
+                lockedQuestions[current] = true;
+            }
+            
+            current = questions.length - 1;
+            loadQuestion();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        /* ============ دالة حساب النتيجة ============ */
+        function calculateScore() {
+            let finalScore = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] !== null && userAnswers[i] === questions[i].ans) {
+                    finalScore++;
+                }
+            }
+            return finalScore;
+        }
+        
+        /* ============ دالة إنهاء الاختبار ============ */
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById("quizScreen").classList.add("hidden");
+            document.getElementById("resultScreen").classList.remove("hidden");
+            
+            score = calculateScore();
+            let percent = (score / questions.length * 100).toFixed(2);
+            
+            let grade = "";
+            let gradeColor = "";
+            if (percent >= 90) {
+                grade = "ممتاز";
+                gradeColor = "#27ae60";
+            } else if (percent >= 80) {
+                grade = "جيد جدًا";
+                gradeColor = "#3498db";
+            } else if (percent >= 70) {
+                grade = "جيد";
+                gradeColor = "#1abc9c";
+            } else if (percent >= 60) {
+                grade = "مقبول";
+                gradeColor = "#f39c12";
+            } else {
+                grade = "دون المستوى";
+                gradeColor = "#c0392b";
+            }
+        
+            document.getElementById("finalResult").innerHTML = `
+                <h3 style="color: var(--primary-color); margin-top: 0;">أحسنت يا ${studentName}!</h3>
+                <p>لقد أنهيت الاختبار بنجاح. إليك نتيجتك:</p>
+                <div class="result-grade" style="color: ${gradeColor}; border-color: ${gradeColor};">
+                    ${grade}
+                </div>
+                <p>الفصل: <strong>${studentClass}</strong></p>
+                <p>عدد المحاولات: <strong>${attempts}</strong> من ${maxAttempts}</p>
+            `;
+            
+            document.getElementById("finalScore").textContent = score;
+            document.getElementById("percentage").textContent = `${percent}%`;
+            document.getElementById("attemptsCount").textContent = attempts;
+            
+            if (percent >= 80) {
+                showNotification(`مبروك! لقد حصلت على ${percent}%`, "success");
+            } else if (percent >= 60) {
+                showNotification(`جيد! حصلت على ${percent}%`, "info");
+            } else {
+                showNotification(`يمكنك التحسن في المحاولة القادمة! حصلت على ${percent}%`, "warning");
+            }
+        }
+        
+        /* ============ دالة إعادة المحاولة ============ */
+        function retry() {
+            if (attempts >= maxAttempts) {
+                showNotification("لقد استنفذت عدد المحاولات المتاحة", "warning");
+                return;
+            }
+            
+            attempts++;
+            current = 0;
+            score = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            lockedQuestions = new Array(questions.length).fill(false);
+            timeLeft = 7200;
+        
+            document.getElementById("resultScreen").classList.add("hidden");
+            document.getElementById("answersScreen").classList.add("hidden");
+            document.getElementById("quizScreen").classList.remove("hidden");
+        
+            startTimer();
+            loadQuestion();
+            showNotification(`بداية المحاولة ${attempts} من ${maxAttempts}`, "info");
+        }
+        
+        /* ============ دالة عرض الإجابات ============ */
+        function showAnswers() {
+            document.getElementById("resultScreen").classList.add("hidden");
+            document.getElementById("answersScreen").classList.remove("hidden");
+        
+            let html = "";
+            let correctCount = 0;
+        
+            questions.forEach((q, i) => {
+                let correct = q.ans;
+                let user = userAnswers[i];
+                let userAnswerText = user !== null ? q.opts[user] : "لم يتم الإجابة";
+                let correctAnswerText = q.opts[correct];
+                let isCorrect = user !== null && user === correct;
+                
+                if (isCorrect) correctCount++;
+                
+                let answerClass = isCorrect ? "correct-answer" : "wrong-answer";
+                let statusIcon = isCorrect ? 
+                    `<i class="fas fa-check-circle" style="color: var(--correct-color);"></i>` : 
+                    `<i class="fas fa-times-circle" style="color: var(--wrong-color);"></i>`;
+                
+                html += `
+                    <div class="answer-item ${answerClass}">
+                        <div class="answer-question">${i + 1}. ${q.q}</div>
+                        <div class="answer-details">
+                            <div class="answer-detail">
+                                <div class="answer-label">إجابتك:</div>
+                                <div>${statusIcon} ${userAnswerText}</div>
+                            </div>
+                            <div class="answer-detail">
+                                <div class="answer-label">الإجابة الصحيحة:</div>
+                                <div><i class="fas fa-check" style="color: var(--correct-color);"></i> ${correctAnswerText}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        
+            document.getElementById("answersList").innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p>عدد الإجابات الصحيحة: <strong>${correctCount}</strong> من ${questions.length}</p>
+                    <p>النسبة: <strong>${((correctCount / questions.length) * 100).toFixed(2)}%</strong></p>
+                </div>
+                ${html}
+            `;
+        }
+        
+        /* ============ دالة العودة للنتائج ============ */
+        function backToResults() {
+            document.getElementById("answersScreen").classList.add("hidden");
+            document.getElementById("resultScreen").classList.remove("hidden");
+        }
+        
+        /* ============ دالة عرض الإشعارات ============ */
+        function showNotification(message, type = "info") {
+            let notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                left: 20px;
+                max-width: 400px;
+                margin: 0 auto;
+                padding: 12px 15px;
+                border-radius: 6px;
+                color: white;
+                font-weight: 600;
+                text-align: center;
+                z-index: 1000;
+                animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+                transform: translateY(-100px);
+                opacity: 0;
+            `;
+            
+            if (type === "success") {
+                notification.style.backgroundColor = "var(--correct-color)";
+            } else if (type === "warning") {
+                notification.style.backgroundColor = "var(--warning-color)";
+            } else if (type === "error") {
+                notification.style.backgroundColor = "var(--wrong-color)";
+            } else {
+                notification.style.backgroundColor = "var(--secondary-color)";
+            }
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = "translateY(0)";
+                notification.style.opacity = "1";
+            }, 10);
+            
+            setTimeout(() => {
+                notification.style.transform = "translateY(-100px)";
+                notification.style.opacity = "0";
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
